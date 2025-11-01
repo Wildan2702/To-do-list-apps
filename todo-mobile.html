@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>To‑Do List - Mobile Friendly</title>
+  <style>
+    :root{--bg:#f7f8fc;--card:#fff;--accent:#2b7cff;--accent-2:#ff6b6b;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial; margin:0; background:var(--bg); color:#111}
+    .app{max-width:900px;margin:0 auto;padding:16px}
+    header{display:flex;gap:12px;align-items:center}
+    .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#6bc1ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:22px;overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .profile-info{display:flex;flex-direction:column}
+    .profile-info .name{font-weight:700}
+    .profile-info .role{font-size:13px;color:var(--muted)}
+    .small-btn{font-size:12px;padding:6px 10px;border-radius:8px;border:0;background:#e6eefc;color:var(--accent);cursor:pointer}
+
+    .time{margin-left:auto;text-align:right}
+    .time .day{font-weight:700}
+    .time .date{font-size:13px;color:var(--muted)}
+
+    main{margin-top:12px;display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:800px){main{grid-template-columns:360px 1fr}}
+
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+
+    form .row{display:flex;gap:8px;margin-bottom:8px}
+    textarea{width:100%;min-height:86px;padding:10px;border-radius:8px;border:1px solid #e6e9ef;resize:vertical}
+    select,input[type=date],input[type=time]{padding:8px;border-radius:8px;border:1px solid #e6e9ef}
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+    .btn.secondary{background:#eef2ff;color:var(--accent)}
+
+    .lists{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:900px){.lists{grid-template-columns:1fr 1fr}}
+    .list-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    li.item{display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:8px;border:1px solid #f1f5f9;background:#fff}
+    li.item .meta{flex:1}
+    .text{font-weight:600}
+    .muted{font-size:13px;color:var(--muted)}
+    .priority{font-size:12px;padding:4px 8px;border-radius:999px;background:#f1f5f9}
+    .priority.low{background:#ecfdf5;color:#065f46}
+    .priority.medium{background:#fff7ed;color:#92400e}
+    .priority.high{background:#fff1f2;color:#9f1239}
+    .actions{display:flex;gap:6px}
+    .icon-btn{background:transparent;border:0;padding:6px;border-radius:8px;cursor:pointer}
+    .strike{text-decoration:line-through;color:var(--muted)}
+    .badge-overdue{background:var(--accent-2);color:#fff;padding:4px 7px;border-radius:8px;font-size:12px}
+
+    .foot-tools{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px}
+    .danger{background:#fff2f2;color:var(--accent-2)}
+
+    /* small helpers */
+    .flex{display:flex;gap:8px;align-items:center}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="profile card">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="avatar" id="avatar">WF</div>
+          <div class="profile-info">
+            <div contenteditable="true" id="profile-name" class="name" title="Klik untuk edit nama">Nama Karyawan</div>
+            <div contenteditable="true" id="profile-role" class="role" title="Klik untuk edit jabatan">Jabatan</div>
+          </div>
+          <div style="margin-left:8px">
+            <input id="avatar-file" type="file" accept="image/*" class="hidden" />
+            <button class="small-btn" id="change-photo">Ubah Foto</button>
+          </div>
+        </div>
+        <div class="time" style="margin-left:auto">
+          <div class="day" id="time-day">Senin</div>
+          <div class="date" id="time-date">1 Januari 2024</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h3 style="margin:0 0 8px 0">Tambah To‑Do</h3>
+        <form id="todo-form">
+          <textarea id="todo-text" placeholder="Tulis tugasmu di sini..." required></textarea>
+          <div class="row">
+            <select id="todo-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+            <input type="date" id="todo-date" />
+            <input type="time" id="todo-time" />
+          </div>
+          <div class="controls">
+            <button type="submit" class="btn">Submit</button>
+            <button type="button" id="show-today" class="btn secondary">Tampilkan Hari Ini</button>
+            <button type="button" id="delete-all" class="btn danger">Delete All</button>
+          </div>
+        </form>
+
+        <div style="margin-top:12px">
+          <label for="filter-date" class="muted">Filter tanggal:</label>
+          <input type="date" id="filter-date" />
+        </div>
+      </section>
+
+      <section>
+        <div class="lists">
+          <div class="card">
+            <div class="list-title"><h4 style="margin:0">To Do</h4><small class="muted" id="count-todo">0</small></div>
+            <ul id="todo-list"></ul>
+          </div>
+
+          <div class="card">
+            <div class="list-title"><h4 style="margin:0">Done</h4><small class="muted" id="count-done">0</small></div>
+            <ul id="done-list"></ul>
+          </div>
+
+          <div class="card">
+            <div class="list-title"><h4 style="margin:0">Late / Overdue</h4><small class="muted" id="count-overdue">0</small></div>
+            <ul id="overdue-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ======= Utilities ========
+    const qs = s => document.querySelector(s);
+    const qsa = s => Array.from(document.querySelectorAll(s));
+
+    // Format date helpers
+    function formatDateTime(d){
+      const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+      const day = days[d.getDay()];
+      const date = d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      const time = d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+      return {day,date,time};
+    }
+
+    // Get ISO date/time strings
+    function toISODate(idate, itime){
+      if(!idate) return null;
+      const t = itime || '00:00';
+      return idate + 'T' + t + ':00';
+    }
+
+    // ===== Storage =====
+    const STORAGE_KEY = 'todo_app_v1';
+    function load(){
+      try{const raw = localStorage.getItem(STORAGE_KEY); return raw?JSON.parse(raw):{profile:{name:'Nama Karyawan',role:'Jabatan',photo:null},todos:[],done:[]}}catch(e){return {profile:{name:'Nama Karyawan',role:'Jabatan',photo:null},todos:[],done:[]}}}
+    function save(state){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+    let state = load();
+
+    // ===== Profile =====
+    const avatarEl = qs('#avatar');
+    const nameEl = qs('#profile-name');
+    const roleEl = qs('#profile-role');
+    const avatarFile = qs('#avatar-file');
+    const changePhoto = qs('#change-photo');
+
+    function renderProfile(){
+      const p = state.profile || {};
+      nameEl.textContent = p.name || 'Nama Karyawan';
+      roleEl.textContent = p.role || 'Jabatan';
+      if(p.photo){ avatarEl.innerHTML = `<img src="${p.photo}" alt="avatar"/>`; } else { // initials
+        const initials = (p.name||'').split(' ').map(x=>x[0]).filter(Boolean).slice(0,2).join('').toUpperCase()||'WF';
+        avatarEl.textContent = initials;
+      }
+    }
+
+    nameEl.addEventListener('input',()=>{ state.profile.name = nameEl.textContent.trim(); save(state); renderProfile(); });
+    roleEl.addEventListener('input',()=>{ state.profile.role = roleEl.textContent.trim(); save(state); renderProfile(); });
+    changePhoto.addEventListener('click',()=>avatarFile.click());
+    avatarFile.addEventListener('change',async e=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{ state.profile.photo = reader.result; save(state); renderProfile(); }
+      reader.readAsDataURL(file);
+    });
+
+    // ===== Time display =====
+    const timeDay = qs('#time-day');
+    const timeDate = qs('#time-date');
+    function tickTime(){
+      const now = new Date();
+      const f = formatDateTime(now);
+      timeDay.textContent = f.day;
+      timeDate.textContent = f.date + ' • ' + f.time;
+    }
+    tickTime(); setInterval(tickTime,60000);
+
+    // ===== Todos handling =====
+    const form = qs('#todo-form');
+    const todoText = qs('#todo-text');
+    const todoPriority = qs('#todo-priority');
+    const todoDate = qs('#todo-date');
+    const todoTime = qs('#todo-time');
+    const listEl = qs('#todo-list');
+    const doneListEl = qs('#done-list');
+    const overdueListEl = qs('#overdue-list');
+    const filterDate = qs('#filter-date');
+    const showTodayBtn = qs('#show-today');
+    const deleteAllBtn = qs('#delete-all');
+    const countTodo = qs('#count-todo');
+    const countDone = qs('#count-done');
+    const countOverdue = qs('#count-overdue');
+
+    function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+    function createTodoObj(text,priority,dueISO){
+      const now = new Date();
+      return {id:uid(),text,priority,created:new Date().toISOString(),due:dueISO,done:false,doneAt:null}
+    }
+
+    function render(){
+      // apply filter date if set
+      const f = filterDate.value;
+      // clear
+      listEl.innerHTML=''; doneListEl.innerHTML=''; overdueListEl.innerHTML='';
+
+      // Todos
+      const todos = state.todos || [];
+      const done = state.done || [];
+
+      const now = new Date();
+      let overdueCount=0;
+
+      // Render active todos
+      const filtered = todos.filter(t => {
+        if(!f) return true;
+        const created = new Date(t.created);
+        const cf = new Date(f+'T00:00:00');
+        return created.toDateString() === cf.toDateString();
+      });
+
+      filtered.forEach(t =>{
+        const li = document.createElement('li'); li.className='item';
+        const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = false;
+        chk.addEventListener('change',()=>toggleDone(t.id));
+        const meta = document.createElement('div'); meta.className='meta';
+        const ptext = document.createElement('div'); ptext.className='text'; ptext.textContent = t.text;
+        const sub = document.createElement('div'); sub.className='muted';
+        const created = new Date(t.created);
+        sub.textContent = created.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+        meta.appendChild(ptext); meta.appendChild(sub);
+
+        // priority
+        const pr = document.createElement('div'); pr.className='priority '+t.priority; pr.textContent = t.priority.toUpperCase();
+
+        // due
+        if(t.due){
+          const dueDate = new Date(t.due);
+          const overdue = dueDate < now;
+          const dueEl = document.createElement('div'); dueEl.className='muted'; dueEl.textContent = 'Due: '+dueDate.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+          meta.appendChild(dueEl);
+          if(overdue){
+            const overBadge = document.createElement('span'); overBadge.className='badge-overdue'; overBadge.textContent='OVERDUE';
+            li.appendChild(overBadge);
+            overdueCount++;
+          }
+        }
+
+        const actions = document.createElement('div'); actions.className='actions';
+        const del = document.createElement('button'); del.className='icon-btn'; del.title='Hapus'; del.innerHTML='🗑️'; del.addEventListener('click',()=>deleteTodo(t.id));
+        const edit = document.createElement('button'); edit.className='icon-btn'; edit.title='Edit'; edit.innerHTML='✏️'; edit.addEventListener('click',()=>editTodo(t.id));
+        actions.appendChild(edit); actions.appendChild(del);
+
+        li.appendChild(chk); li.appendChild(meta); li.appendChild(pr); li.appendChild(actions);
+        listEl.appendChild(li);
+      });
+
+      // Render done list
+      (done || []).forEach(d=>{
+        const li = document.createElement('li'); li.className='item';
+        const span = document.createElement('div'); span.className='meta';
+        const ttext = document.createElement('div'); ttext.className='text strike'; ttext.textContent = d.text;
+        const sub = document.createElement('div'); sub.className='muted'; sub.textContent = 'Selesai: '+new Date(d.doneAt).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+        span.appendChild(ttext); span.appendChild(sub);
+        const pr = document.createElement('div'); pr.className='priority '+d.priority; pr.textContent = d.priority.toUpperCase();
+        const del = document.createElement('button'); del.className='icon-btn'; del.title='Hapus'; del.innerHTML='🗑️'; del.addEventListener('click',()=>deleteDone(d.id));
+        li.appendChild(span); li.appendChild(pr); li.appendChild(del);
+        doneListEl.appendChild(li);
+      });
+
+      // Overdue list (from todos only)
+      state.todos.forEach(t=>{
+        if(t.due){ const dueDate = new Date(t.due); if(dueDate < now){
+          const li = document.createElement('li'); li.className='item';
+          const txt = document.createElement('div'); txt.className='meta'; txt.innerHTML = `<div class='text'>${t.text}</div><div class='muted'>Due ${new Date(t.due).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`;
+          const pr = document.createElement('div'); pr.className='priority '+t.priority; pr.textContent = t.priority.toUpperCase();
+          const del = document.createElement('button'); del.className='icon-btn'; del.title='Hapus'; del.innerHTML='🗑️'; del.addEventListener('click',()=>deleteTodo(t.id));
+          li.appendChild(txt); li.appendChild(pr); li.appendChild(del);
+          overdueListEl.appendChild(li);
+        }}
+      });
+
+      countTodo.textContent = (state.todos||[]).length;
+      countDone.textContent = (state.done||[]).length;
+      countOverdue.textContent = overdueCount;
+    }
+
+    // ===== Actions =====
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const text = todoText.value.trim(); if(!text) return alert('Tulis tugas terlebih dahulu');
+      const priority = todoPriority.value;
+      const dueISO = toISODate(todoDate.value,todoTime.value) || null;
+      const obj = createTodoObj(text,priority,dueISO);
+      state.todos.unshift(obj);
+      save(state);
+      todoText.value=''; todoDate.value=''; todoTime.value='';
+      render();
+    });
+
+    function toggleDone(id){
+      const idx = state.todos.findIndex(t=>t.id===id);
+      if(idx===-1) return;
+      const item = state.todos.splice(idx,1)[0];
+      item.done = true; item.doneAt = new Date().toISOString();
+      state.done.unshift(item);
+      save(state); render();
+    }
+
+    function deleteTodo(id){
+      if(!confirm('Hapus tugas ini?')) return;
+      state.todos = state.todos.filter(t=>t.id!==id);
+      save(state); render();
+    }
+
+    function deleteDone(id){
+      if(!confirm('Hapus item selesai ini?')) return;
+      state.done = state.done.filter(d=>d.id!==id);
+      save(state); render();
+    }
+
+    function editTodo(id){
+      const t = state.todos.find(x=>x.id===id);
+      if(!t) return;
+      const newText = prompt('Edit tugas', t.text);
+      if(newText===null) return;
+      t.text = newText.trim()||t.text;
+      save(state); render();
+    }
+
+    deleteAllBtn.addEventListener('click',()=>{
+      if(!confirm('Hapus semua todo dan done?')) return;
+      state.todos = []; state.done = [];
+      save(state); render();
+    });
+
+    showTodayBtn.addEventListener('click',()=>{ filterDate.value = new Date().toISOString().slice(0,10); render(); });
+    filterDate.addEventListener('change',render);
+
+    // Load initial state & defaults
+    if(!state.profile) state.profile = {name:'Nama Karyawan',role:'Jabatan',photo:null};
+    if(!state.todos) state.todos = [];
+    if(!state.done) state.done = [];
+    renderProfile();
+    render();
+
+    // accessibility: press Enter+Ctrl to submit quickly while typing
+    todoText.addEventListener('keydown',(e)=>{ if(e.key==='Enter' && (e.ctrlKey||e.metaKey)){ e.preventDefault(); form.dispatchEvent(new Event('submit',{cancelable:true})); } });
+
+  </script>
+</body>
+</html>
